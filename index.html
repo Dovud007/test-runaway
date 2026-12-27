@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Вход</title>
+<script>
+  /* до первой отрисовки, чтобы страница не мигала: сохранённый выбор, иначе по часам — ночь с 18 до 8 */
+  (() => {
+    let theme = null;
+    try { theme = localStorage.getItem('login.theme'); } catch {}
+    const hour = new Date().getHours();
+    document.documentElement.dataset.theme = theme || (hour >= 8 && hour < 18 ? 'day' : 'night');
+  })();
+</script>
+<script src="season.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Montserrat:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="login.css">
+</head>
+<body>
+
+<canvas class="snow" id="snowBody" aria-hidden="true"></canvas>
+
+<main class="window">
+
+  <!-- Сцена с персонажами. Координаты сцены: пол на y=508, см. scene.js -->
+  <section class="stage" id="stage" aria-hidden="true">
+    <!-- Задник: небо, солнце и облака днём, луна и звёзды ночью, холмы -->
+    <svg class="art" viewBox="4 119 411 507">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" class="sky-a"/><stop offset=".45" class="sky-b"/>
+          <stop offset=".78" class="sky-c"/><stop offset="1" class="sky-d"/>
+        </linearGradient>
+        <radialGradient id="halo"><stop offset="0" stop-color="#fff4d0" stop-opacity=".55"/><stop offset="1" stop-color="#fff4d0" stop-opacity="0"/></radialGradient>
+      </defs>
+      <rect x="-160" y="60" width="780" height="440" fill="url(#sky)"/>
+      <g class="stars" fill="#fff">
+        <circle cx="24" cy="206" r="1.300"/><circle cx="62" cy="236" r="1"/><circle cx="96" cy="190" r="1.500"/><circle cx="118" cy="252" r="1"/>
+        <circle cx="152" cy="206" r="1.100"/><circle cx="196" cy="188" r="1.400"/><circle cx="238" cy="222" r="1"/><circle cx="268" cy="190" r="1.200"/>
+        <circle cx="292" cy="250" r="1.300"/><circle cx="376" cy="262" r="1"/><circle cx="392" cy="200" r="1.500"/><circle cx="312" cy="296" r="1"/>
+        <circle cx="-40" cy="230" r="1.300"/><circle cx="450" cy="240" r="1.300"/>
+      </g>
+      <g class="clouds" fill="#fff">
+        <g class="cloud"><path opacity=".92" d="M300 214a11 11 0 0 1 3-21.500 17 17 0 0 1 32-5 13 13 0 0 1 21 8.500 9.500 9.500 0 0 1-1 18Z"/></g>
+        <g class="cloud"><path opacity=".75" d="M368 268a8 8 0 0 1 2-15.500 12 12 0 0 1 23-3 9.500 9.500 0 0 1 15 6 7 7 0 0 1-1 12.500ZM-20 262a8 8 0 0 1 2-15.500 12 12 0 0 1 23-3 9.500 9.500 0 0 1 15 6 7 7 0 0 1-1 12.500Z"/></g>
+      </g>
+      <g class="sun">
+        <circle cx="78" cy="222" r="60" fill="url(#halo)"/>
+        <g class="rays" stroke="#ffd34d" stroke-width="4" stroke-linecap="round"><path d="M78 190v-9" transform="rotate(0 78 222)"/><path d="M78 190v-9" transform="rotate(30 78 222)"/><path d="M78 190v-9" transform="rotate(60 78 222)"/><path d="M78 190v-9" transform="rotate(90 78 222)"/><path d="M78 190v-9" transform="rotate(120 78 222)"/><path d="M78 190v-9" transform="rotate(150 78 222)"/><path d="M78 190v-9" transform="rotate(180 78 222)"/><path d="M78 190v-9" transform="rotate(210 78 222)"/><path d="M78 190v-9" transform="rotate(240 78 222)"/><path d="M78 190v-9" transform="rotate(270 78 222)"/><path d="M78 190v-9" transform="rotate(300 78 222)"/><path d="M78 190v-9" transform="rotate(330 78 222)"/></g>
+        <circle cx="78" cy="222" r="23" fill="#ffd34d"/>
+      </g>
+      <g class="moon">
+        <circle cx="340" cy="222" r="52" fill="url(#halo)"/>
+        <circle cx="340" cy="222" r="18" fill="#fff6dc"/>
+        <g fill="#efe2bd"><circle cx="334" cy="217" r="3.500"/><circle cx="346" cy="228" r="2.500"/><circle cx="345" cy="214" r="1.600"/></g>
+      </g>
+
+      <path class="hill-a" d="M-160 452C-60 418 40 430 130 448 220 466 300 420 420 436 480 444 540 430 620 440V640H-160Z"/>
+      <path class="hill-b" d="M-160 486C-40 462 60 474 170 482 270 490 330 462 620 474V640H-160Z"/>
+    </svg>
+    <!-- объёмная земля поверх плоской (снег или луг, см. weather.js): пока картинки не загрузились или не нашлись, видна плоская -->
+    <div class="art drift hills"><img data-art="hills-day" alt=""><img data-art="hills-night" class="dark" alt=""></div>
+
+    <canvas class="snow" id="snowBack"></canvas>
+
+    <canvas id="plush" class="art"></canvas>
+
+    <svg id="scene" class="art" viewBox="4 119 411 507">
+      <defs>
+        <clipPath id="floor"><rect x="-200" y="-400" width="900" height="908.4"/></clipPath>
+        <clipPath id="yellowMouthClip"><rect id="yMouthClip" x="0" y="0" width="400" height="700"/></clipPath>
+        <linearGradient id="snowA" x1="0" y1="490" x2="0" y2="575" gradientUnits="userSpaceOnUse"><stop offset="0" class="snow-a"/><stop offset="1" class="snow-b"/></linearGradient>
+        <linearGradient id="snowB" x1="0" y1="530" x2="0" y2="626" gradientUnits="userSpaceOnUse"><stop offset="0" class="snow-c"/><stop offset="1" class="snow-d"/></linearGradient>
+      </defs>
+
+      <g id="purple">
+        <path id="pBody" fill="#6526ff"/>
+        <g id="santa"><path id="santaCap" fill="#e2342d"/><path id="santaFold" fill="none" stroke="#b9241f" stroke-width="2" stroke-linecap="round"/><circle id="santaPom" r="7.500" fill="#fff"/><rect x="-36" y="-10" width="72" height="14" rx="7" fill="#fff"/></g>
+        <g id="pFace">
+          <g class="eye"><circle r="3.5" fill="#fff"/><circle class="pupil" r="1.9" fill="#1a1c20"/></g>
+          <g class="eye"><circle r="3.5" fill="#fff"/><circle class="pupil" r="1.9" fill="#1a1c20"/></g>
+          <path id="pMouth" fill="none" stroke="#1a1c20"/>
+        </g>
+      </g>
+
+      <g id="black">
+        <path id="bBody" fill="#1a1c20"/>
+        <path id="bStrip" fill="none" stroke="#1a1c20" stroke-width="67"/>
+        <g id="beanie"><circle cy="-31" r="7" fill="#fff"/><path fill="#1fa35c" d="M-31-4C-31-38 31-38 31-4Z"/><path fill="#157a43" d="M-29.500-15Q0-21 29.500-15L30.800-8Q0-14-30.800-8Z"/><rect x="-35.500" y="-9" width="71" height="11.500" rx="5.500" fill="#eafff3"/></g>
+        <g id="bFace">
+          <g class="eye"><circle r="5.5" fill="#fff"/><circle class="pupil" r="2.9" fill="#1a1c20"/></g>
+          <g class="eye"><circle r="5.5" fill="#fff"/><circle class="pupil" r="2.9" fill="#1a1c20"/></g>
+        </g>
+      </g>
+
+      <g id="orange">
+        <g id="antlers" fill="none" stroke="#8b5428" stroke-width="5.500" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 10Q22-10 36-26M26-8Q36-8 44-15M32-20Q30-30 24-35"/><path d="M-20 10Q-22-10-36-26M-26-8Q-36-8-44-15M-32-20Q-30-30-24-35"/>
+        </g>
+        <path id="oBean" fill="none" stroke="#fe8330" stroke-linecap="round"/>
+        <path id="oBody" fill="#fe8330"/>
+        <g id="oFace" fill="#1a1c20" stroke="#1a1c20" stroke-linejoin="round">
+          <path class="eye"/>
+          <path class="eye"/>
+          <path id="oMouth"/>
+        </g>
+      </g>
+
+      <g id="yellow" clip-path="url(#floor)">
+        <path id="yBody" fill="#e6cb06"/>
+        <g id="scarf"><path id="scarfTail" fill="none" stroke="#c42a24" stroke-width="12"/><path id="scarfBand" fill="none" stroke="#e2342d" stroke-width="12" stroke-linecap="round"/><path id="scarfStripes" fill="none" stroke="#fff" stroke-width="3.500"/></g>
+        <ellipse class="eye" fill="#1a1c20"/>
+        <ellipse class="eye" fill="#1a1c20"/>
+        <g clip-path="url(#yellowMouthClip)">
+          <path id="yMouth" fill="none" stroke="#1a1c20" stroke-width="4"/>
+        </g>
+      </g>
+
+      <!-- сугробы перед персонажами -->
+      <g id="drifts">
+        <path fill="url(#snowA)" d="M-160 640V500C-90 490-20 494 40 501 100 508 150 498 205 500 262 502 300 510 345 502 400 492 470 498 620 494V640Z"/>
+
+        <path fill="url(#snowB)" d="M-160 640V552C-60 534 60 540 140 556 230 574 300 546 380 540 450 536 540 548 620 544V640Z"/>
+      </g>
+    </svg>
+    <div class="art drift"><img data-art="ground-day" alt=""><img data-art="ground-night" class="dark" alt=""></div>
+    <canvas class="snow" id="snowFront"></canvas>
+  </section>
+
+  <section class="panel">
+    <canvas class="snow" id="snowPanel" aria-hidden="true"></canvas>
+    <svg class="panel-drift" viewBox="0 0 296 76" preserveAspectRatio="none" aria-hidden="true">
+      <path class="drift-a" d="M0 38C40 20 80 26 120 38 170 52 220 26 296 20V76H0Z"/><path class="drift-b" d="M0 56C50 42 100 54 150 60 200 66 250 48 296 44V76H0Z"/>
+    </svg>
+    <form class="season" id="season" role="radiogroup" aria-label="Время года">
+      <label title="Зима"><input type="radio" name="season" value="winter" aria-label="Зима"><img src="img/winter/icon.webp" alt=""></label>
+      <label title="Весна"><input type="radio" name="season" value="spring" aria-label="Весна"><img src="img/spring/icon.webp" alt=""></label>
+      <label title="Лето"><input type="radio" name="season" value="summer" aria-label="Лето"><img src="img/summer/icon.webp" alt=""></label>
+      <label title="Осень"><input type="radio" name="season" value="autumn" aria-label="Осень"><img src="img/autumn/icon.webp" alt=""></label>
+    </form>
+    <button type="button" class="theme" id="theme" role="switch" aria-checked="false" aria-label="Ночная тема">
+      <svg viewBox="0 0 37 20" aria-hidden="true">
+        <g class="day" fill="#fff"><path d="M22 14.500a2.800 2.800 0 0 1 .6-5.500 4.300 4.300 0 0 1 8-1 3.300 3.300 0 0 1 2.400 6.500Z"/></g>
+        <g class="night" fill="#fff"><circle cx="7" cy="6.500" r="1"/><circle cx="12.500" cy="11" r=".8"/><circle cx="6.500" cy="13.800" r=".7"/><circle cx="14" cy="5" r=".6"/></g>
+        <g class="knob"><circle cx="10" cy="10" r="7.200" fill="#ffd34d"/><g class="bite"><circle cx="10" cy="10" r="7.200" fill="#fff6dc"/><g fill="#e6d8ae"><circle cx="8" cy="8" r="1.600"/><circle cx="12.300" cy="11.800" r="1.300"/><circle cx="12" cy="6.800" r=".8"/></g></g></g>
+      </svg>
+    </button>
+
+    <form class="form" id="form" novalidate>
+      <h1 id="greeting">С зимой!</h1>
+      <p class="sub">Введите свои данные</p>
+
+      <div class="field" id="emailField">
+        <svg class="sign" viewBox="0 0 16 16" aria-hidden="true"><rect x="1.500" y="3" width="13" height="10" rx="2.200"/><path d="M2.200 4.600 8 9l5.800-4.400"/></svg>
+        <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+        <label for="email">Почта</label>
+        <button type="button" class="suggest" id="suggest" tabindex="-1"></button>
+      </div>
+
+      <div class="field" id="passwordField">
+        <svg class="sign" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.800" y="7" width="10.400" height="7.200" rx="2"/><path d="M5 7V4.900a3 3 0 0 1 6 0V7M8 9.900v1.400"/></svg>
+        <input id="password" name="password" type="password" autocomplete="current-password" required aria-describedby="message">
+        <label for="password">Пароль</label>
+        <button type="button" class="reveal" id="reveal" aria-label="Показать пароль" aria-pressed="false">
+          <svg viewBox="-8 -8 16 16" aria-hidden="true">
+            <defs><clipPath id="lidClip"><path id="lidShape"/></clipPath></defs>
+            <g clip-path="url(#lidClip)"><g id="iris"><circle r="2.7"/><circle class="glint" cx="-1.100" cy="-.9" r="1"/></g></g>
+            <path id="lids"/>
+            <path id="lashes"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="row">
+        <label class="remember">
+          <input type="checkbox" id="remember" checked>
+          <span class="box"><svg viewBox="0 0 9 9" aria-hidden="true"><path d="M2.500 4.600 4 6 6.600 3.200"/></svg></span>
+          Запомнить на 30 дней
+        </label>
+        <a href="#" id="forgot">Забыли пароль?</a>
+      </div>
+
+      <button type="submit" class="btn primary" id="submit"><span>Войти</span>
+        <svg class="snowcap" viewBox="0 0 196 19" aria-hidden="true"><path id="cap" d="M6 8.500C7 4 13 1.500 22 2.200 34 .2 46 3 60 2 78 0 92 3.200 108 2 124 .4 140 3 154 1.800 168 .6 184 1.600 190 8.500 191 11 187 12 185 10 183 8 179 9 177 11.500 174 15 169 14 168 10.500 167 8.500 160 8.200 157 9.500 152 12 148 10 144 9 138 8 135 10 132 13 129 16.500 124 15 123 11.500 122 9 114 8.800 110 9.600 104 11 100 9 94 8.800 86 8.600 84 12 81 13.500 77 15 74 12 73 10 70 8 62 8.600 58 9.800 53 11.500 50 9.500 45 9 40 8.600 38 12.500 35 15.500 32 18 27 16.500 27 12.500 27 9.500 22 9 19 10.500 15 12.500 8 13 6 8.500Z"/></svg>
+      </button>
+
+      <p class="signup">Нет аккаунта? <a href="#" id="signup">Зарегистрироваться</a></p>
+      <p class="message" id="message" role="alert"></p>
+    </form>
+  </section>
+</main>
+
+<script src="scene.js"></script>
+<script src="weather.js"></script>
+<script src="plush.js"></script>
+<script src="login.js"></script>
+</body>
+</html>

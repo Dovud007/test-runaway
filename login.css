@@ -1,0 +1,481 @@
+/* Все размеры заданы в --u: 1u = 1 пиксель кадра исходного ролика (окно 712×507u). */
+/* ---------- день и ночь ----------
+   Цвета объявлены через @property, поэтому при смене темы плавно перетекает всё разом. */
+@property --ink { syntax: '<color>'; inherits: true; initial-value: #1a1c20; }
+@property --text { syntax: '<color>'; inherits: true; initial-value: #3a3c40; }
+@property --muted { syntax: '<color>'; inherits: true; initial-value: #a9a9a9; }
+@property --line { syntax: '<color>'; inherits: true; initial-value: #55575b; }
+@property --error { syntax: '<color>'; inherits: true; initial-value: #b5532a; }
+@property --error-line { syntax: '<color>'; inherits: true; initial-value: #b98a76; }
+@property --focus { syntax: '<color>'; inherits: true; initial-value: #6526ff; }
+@property --chip { syntax: '<color>'; inherits: true; initial-value: #eaf1f8; }
+@property --chip-on { syntax: '<color>'; inherits: true; initial-value: #dde8f3; }
+@property --field { syntax: '<color>'; inherits: true; initial-value: #f0f6fc; }
+@property --field-on { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --field-line { syntax: '<color>'; inherits: true; initial-value: #c6d7e9; }
+@property --frost { syntax: '<color>'; inherits: true; initial-value: #2478c4; }
+@property --link { syntax: '<color>'; inherits: true; initial-value: #56657c; }
+@property --panel-a { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --panel-b { syntax: '<color>'; inherits: true; initial-value: #eff6fd; }
+@property --drift-a { syntax: '<color>'; inherits: true; initial-value: #e1edf8; }
+@property --drift-b { syntax: '<color>'; inherits: true; initial-value: #f4f9fe; }
+@property --page-a { syntax: '<color>'; inherits: true; initial-value: #6fb2e8; }
+@property --page-b { syntax: '<color>'; inherits: true; initial-value: #cfe5f6; }
+@property --sky-a { syntax: '<color>'; inherits: true; initial-value: #3f98e4; }
+@property --sky-b { syntax: '<color>'; inherits: true; initial-value: #7fc0f3; }
+@property --sky-c { syntax: '<color>'; inherits: true; initial-value: #bfe2fa; }
+@property --sky-d { syntax: '<color>'; inherits: true; initial-value: #e6f4fd; }
+@property --hill-a { syntax: '<color>'; inherits: true; initial-value: #c6e0f5; }
+@property --hill-b { syntax: '<color>'; inherits: true; initial-value: #e4f0fa; }
+@property --snow { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --snow-a { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --snow-b { syntax: '<color>'; inherits: true; initial-value: #c9dcf0; }
+@property --snow-c { syntax: '<color>'; inherits: true; initial-value: #ffffff; }
+@property --snow-d { syntax: '<color>'; inherits: true; initial-value: #e2edf8; }
+@property --track-a { syntax: '<color>'; inherits: true; initial-value: #7fc0f3; }
+@property --track-b { syntax: '<color>'; inherits: true; initial-value: #3f98e4; }
+@property --snow-edge { syntax: '<color>'; inherits: true; initial-value: #c4d9ef; }
+
+:root {
+  color-scheme: light;
+  --ink: #1a1c20; --text: #3a3c40; --muted: #a9a9a9; --line: #55575b;
+  --error: #c22b25; --error-line: #dc4a43; --focus: #6526ff; --chip: #ffffff;
+  --field: #f0f6fc; --field-on: #ffffff; --field-line: #c6d7e9; --frost: #2478c4; --link: #56657c;
+  --chip-on: #e6f0fa; --panel-a: #ffffff; --panel-b: #eff6fd; --drift-a: #e1edf8;
+  --drift-b: #f4f9fe; --page-a: #6fb2e8; --page-b: #cfe5f6; --sky-a: #3f98e4;
+  --sky-b: #7fc0f3; --sky-c: #bfe2fa; --sky-d: #e6f4fd; --hill-a: #c6e0f5;
+  --hill-b: #e4f0fa; --snow: #ffffff; --snow-a: #ffffff; --snow-b: #c9dcf0;
+  --snow-c: #ffffff; --snow-d: #e2edf8; --snow-edge: #c4d9ef;
+  --track-a: #7fc0f3; --track-b: #3f98e4;
+  /* текст меняется рывком на середине, пока фон проходит серый, — так он не пропадает */
+  transition: --ink .1s .22s, --text .1s .22s, --muted .1s .22s, --line .1s .22s, --error .1s .22s, --error-line .1s .22s, --focus .55s, --field .55s, --field-on .55s, --field-line .55s, --frost .55s, --link .1s .22s, --chip .55s, --chip-on .55s, --panel-a .55s, --panel-b .55s, --drift-a .55s, --drift-b .55s, --page-a .9s, --page-b .9s, --sky-a .9s, --sky-b .9s, --sky-c .9s, --sky-d .9s, --hill-a .9s, --hill-b .9s, --snow .9s, --snow-a .9s, --snow-b .9s, --snow-c .9s, --snow-d .9s, --snow-edge .9s, --track-a .55s, --track-b .55s;
+}
+:root[data-theme=night] {
+  color-scheme: dark;
+  --ink: #f1f5fc; --text: #c3cfe6; --muted: #8a99bf; --line: #7f8fb8;
+  --error: #ffa294; --error-line: #f0705f; --focus: #a58cff; --chip: #2c3c6d;
+  --field: #1d2950; --field-on: #24325f; --field-line: #34457a; --frost: #a9ceff; --link: #b4c2e1;
+  --chip-on: #384a80; --panel-a: #141d3b; --panel-b: #1c294f; --drift-a: #24335f;
+  --drift-b: #2d3e6e; --page-a: #060b1c; --page-b: #131f42; --sky-a: #080f29;
+  --sky-b: #182a5e; --sky-c: #38569c; --sky-d: #5f82c2; --hill-a: #4766a6;
+  --hill-b: #86a1d0; --snow: #dde7f7; --snow-a: #c6d5ee; --snow-b: #86a1cf;
+  --snow-c: #cfdcf1; --snow-d: #9ab0d8; --snow-edge: #93aad3;
+  --track-a: #33457f; --track-b: #4a60a6;
+}
+
+/* ---------- весна: те же переменные, свои цвета. snow-a…d — трава, drift — волны под формой, berry — кнопка ---------- */
+:root[data-season=spring] {
+  --panel-b: #f2faee; --drift-a: #dcefd2; --drift-b: #eef8e8; --page-a: #83c9f0; --page-b: #dbf2e6;
+  --sky-a: #4fadec; --sky-b: #8fd0f6; --sky-c: #c9ecfb; --sky-d: #eefaf4; --hill-a: #bfe0b4; --hill-b: #a6d392;
+  --snow-a: #7cbb50; --snow-b: #4c9434; --snow-c: #86c357; --snow-d: #4f9a38;
+  --field: #f1f8ee; --field-line: #c3dbbb; --frost: #23824a; --link: #55695c; --chip-on: #e6f4e0;
+  --berry: #cf2e69; --berry-on: #dd4079;
+}
+:root[data-season=spring][data-theme=night] {
+  --panel-a: #171a3e; --panel-b: #222856; --drift-a: #26415a; --drift-b: #2c4d5f; --page-a: #090b24; --page-b: #1c2250;
+  --sky-a: #0d1136; --sky-b: #28296a; --sky-c: #57509f; --sky-d: #9a80bd; --hill-a: #5a66a4; --hill-b: #48598f;
+  --snow-a: #2d5b3d; --snow-b: #1a3c25; --snow-c: #2f6140; --snow-d: #1b4027;
+  --field: #212655; --field-on: #293067; --field-line: #404988; --frost: #a6e6b3; --link: #b8bfe4; --chip: #323a76; --chip-on: #404990;
+}
+
+/* ---------- лето: snow-a…d — песок, hill — море, drift — волны под формой ---------- */
+:root[data-season=summer] {
+  --panel-b: #eaf7fc; --drift-a: #c9e9f6; --drift-b: #def3fa; --page-a: #5db8ee; --page-b: #cdeff5;
+  --sky-a: #2a94e2; --sky-b: #6fc1f3; --sky-c: #b3e3f8; --sky-d: #e2f6f8; --hill-a: #4db4da; --hill-b: #38b3cf;
+  --snow-a: #f3dca6; --snow-b: #dcb877; --snow-c: #f5dfab; --snow-d: #e3c284;
+  --field: #f0f8fb; --field-line: #bcdbe8; --frost: #0b76ae; --link: #4f6876; --chip-on: #dff1f8;
+  --berry: #0c79b2; --berry-on: #158ac7;
+}
+:root[data-season=summer][data-theme=night] {
+  --panel-a: #0f1b3c; --panel-b: #143058; --drift-a: #16406b; --drift-b: #1b4c78; --page-a: #050b20; --page-b: #132a55;
+  --sky-a: #071031; --sky-b: #15306b; --sky-c: #3f579f; --sky-d: #b58fae; --hill-a: #2c3f82; --hill-b: #22336f;
+  --snow-a: #8f8794; --snow-b: #5d5769; --snow-c: #978f9b; --snow-d: #6d6678;
+  --field: #182850; --field-on: #1d3261; --field-line: #2f4a80; --frost: #8fdcf2; --link: #aec3e2; --chip: #26406f; --chip-on: #305089;
+}
+
+/* ---------- осень: snow-a…d — жухлая трава, hill — холмы, drift — волны под формой ---------- */
+:root[data-season=autumn] {
+  --panel-b: #fdf4e8; --drift-a: #f6dfbf; --drift-b: #fbedd9; --page-a: #8dbde0; --page-b: #f7e4c9;
+  --sky-a: #579fd6; --sky-b: #9fcbea; --sky-c: #efe2d0; --sky-d: #fad4a2; --hill-a: #e3c582; --hill-b: #cba752;
+  --snow-a: #a8943a; --snow-b: #6c6726; --snow-c: #ae993c; --snow-d: #756d2a;
+  --field: #fdf6ec; --field-line: #e8d2b3; --frost: #ad5316; --link: #6d5d4e; --chip-on: #f9ebd6;
+  --berry: #b6461a; --berry-on: #c75425;
+}
+:root[data-season=autumn][data-theme=night] {
+  --panel-a: #1b1734; --panel-b: #2b2147; --drift-a: #453051; --drift-b: #513858; --page-a: #0b0919; --page-b: #291d40;
+  --sky-a: #0f0f2d; --sky-b: #2a2456; --sky-c: #5b3f71; --sky-d: #a96862; --hill-a: #5a4478; --hill-b: #493663;
+  --snow-a: #4a4427; --snow-b: #2b2818; --snow-c: #4f4829; --snow-d: #2f2b1a;
+  --field: #272045; --field-on: #322853; --field-line: #4b3d6c; --frost: #ffbf80; --link: #cabbd8; --chip: #3a2e5f; --chip-on: #483a73;
+}
+
+:root {
+  --w: min(100vw - 24px, (100dvh - 24px) * 712 / 507, 1424px);
+  --u: calc(var(--w) / 712);
+  --berry: #d4302a; --berry-on: #df3a33;
+  --cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='-1.500 -1.500 28 28'%3E%3Cpath d='M0 0 25 10 12.500 13 9.500 24.500Z' fill='%231a1c20' stroke='%23fff' stroke-width='1.500' stroke-linejoin='round'/%3E%3C/svg%3E") 2 2, default;
+}
+
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(var(--page-a), var(--page-b));
+  color: var(--ink);
+  font-family: Poppins, Montserrat, system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Быстрые клики по сцене браузер принимает за двойные и выделяет текст рядом — выделять можно только в полях */
+.window { -webkit-user-select: none; user-select: none; }
+.window input { -webkit-user-select: text; user-select: text; }
+
+/* Один и тот же курсор везде, как в ролике */
+body, body * { cursor: var(--cursor); }
+
+.window {
+  position: relative;
+  width: var(--w);
+  height: calc(507 * var(--u));
+  background: linear-gradient(var(--sky-a), var(--sky-b) 34%, var(--sky-c) 58%, var(--hill-b) 74%, var(--snow-a) 78%, var(--snow-d));
+  border-radius: calc(13 * var(--u));
+  overflow: hidden;
+}
+
+.stage { position: absolute; inset: 0 auto 0 0; width: calc(411 * var(--u)); overflow: hidden; touch-action: manipulation; }
+.art { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.stars circle { animation: twinkle 3.200s ease-in-out infinite alternate; }
+.stars circle:nth-child(3n) { animation-duration: 2.300s; animation-delay: -1s; }
+.stars circle:nth-child(3n + 1) { animation-duration: 4.100s; animation-delay: -2.500s; }
+@keyframes twinkle { from { opacity: .25; } to { opacity: .95; } }
+
+.sky-a { stop-color: var(--sky-a); } .sky-b { stop-color: var(--sky-b); } .sky-c { stop-color: var(--sky-c); } .sky-d { stop-color: var(--sky-d); }
+.snow-a { stop-color: var(--snow-a); } .snow-b { stop-color: var(--snow-b); } .snow-c { stop-color: var(--snow-c); } .snow-d { stop-color: var(--snow-d); }
+.hill-a { fill: var(--hill-a); } .hill-b { fill: var(--hill-b); } .drift-a { fill: var(--drift-a); } .drift-b { fill: var(--drift-b); }
+.white { fill: var(--snow); } .edge { stroke: var(--snow-edge); }
+
+/* светила садятся за холмы и поднимаются из-за них */
+.sun, .moon { transition: transform 1.100s cubic-bezier(.5, 0, .2, 1); }
+.moon, [data-theme=night] .sun { transform: translateY(290px); }
+[data-theme=night] .moon { transform: none; }
+.rays { transform-origin: 78px 222px; animation: spin 60s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.stars, .clouds { transition: opacity .9s; }
+.stars, [data-theme=night] .clouds { opacity: 0; }
+[data-theme=night] .stars { opacity: 1; }
+.cloud { animation: drift 26s ease-in-out infinite alternate; }
+.cloud:nth-child(2) { animation-duration: 38s; animation-direction: alternate-reverse; }
+@keyframes drift { from { transform: translateX(-16px); } to { transform: translateX(22px); } }
+
+/* объёмные персонажи нарисованы на холсте, плоские — запасные, для браузера без WebGL */
+.plush-on :is(#purple, #black, #orange, #yellow) { visibility: hidden; }
+:is([data-season=spring], [data-season=summer], [data-season=autumn]) :is(#santa, #beanie, #antlers, #scarf) { visibility: hidden; } /* у плоских не зимой просто нет зимних вещей */
+
+/* объёмная земля — снег, луг, пляж или осенняя поляна: картинка 580 × 152 единицы сцены, от x = −85; передний план с y = 478, холмы с y = 410. Ночь проступает поверх дня */
+.drift { pointer-events: none; opacity: 0; transition: opacity .4s; }
+.drift img { position: absolute; left: calc(-89 / 411 * 100%); top: calc(359 / 507 * 100%); width: calc(580 / 411 * 100%); height: auto; }
+.hills img { top: calc(291 / 507 * 100%); }
+.dark { opacity: 0; transition: opacity .9s; }
+[data-theme=night] .dark { opacity: 1; }
+.snow-on .drift { opacity: 1; }
+.snow-on :is(.hill-a, .hill-b, #drifts) { visibility: hidden; transition: visibility 0s .4s; }
+
+/* слои снега, лепестков, пузырей или листьев: за окном, за персонажами, перед ними и на белой части */
+.snow { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#snowBody { position: fixed; }
+/* на белой части снег, лепестки, пузыри и листья идут по краям, над заголовком и под кнопкой; за полями и надписями его почти нет */
+#snowPanel {
+  --top: 0px;
+  -webkit-mask: linear-gradient(90deg, #000 calc(50% - 138 * var(--u)), #0001 calc(50% - 104 * var(--u)), #0001 calc(50% + 104 * var(--u)), #000 calc(50% + 138 * var(--u))),
+    linear-gradient(#000 calc(var(--top) + 78 * var(--u)), #0000 calc(var(--top) + 104 * var(--u)), #0000 calc(var(--top) + 346 * var(--u)), #000 calc(var(--top) + 372 * var(--u)), #000 calc(var(--top) + 424 * var(--u)), #0000 calc(var(--top) + 446 * var(--u)));
+  mask: linear-gradient(90deg, #000 calc(50% - 138 * var(--u)), #0001 calc(50% - 104 * var(--u)), #0001 calc(50% + 104 * var(--u)), #000 calc(50% + 138 * var(--u))),
+    linear-gradient(#000 calc(var(--top) + 78 * var(--u)), #0000 calc(var(--top) + 104 * var(--u)), #0000 calc(var(--top) + 346 * var(--u)), #000 calc(var(--top) + 372 * var(--u)), #000 calc(var(--top) + 424 * var(--u)), #0000 calc(var(--top) + 446 * var(--u)));
+}
+
+.panel {
+  position: absolute;
+  left: calc(411 * var(--u));
+  top: calc(5 * var(--u));
+  width: calc(296 * var(--u));
+  height: calc(497 * var(--u));
+  background: linear-gradient(var(--panel-a) 55%, var(--panel-b));
+  border-radius: calc(9 * var(--u));
+  overflow: hidden;
+}
+.panel-drift { position: absolute; left: 0; bottom: 0; width: 100%; height: calc(76 * var(--u)); }
+
+.form { position: absolute; left: calc(49.5 * var(--u)); top: 0; width: calc(196 * var(--u)); height: 100%; }
+.form > * { position: absolute; left: 0; width: 100%; }
+
+h1 {
+  top: calc(112 * var(--u));
+  font-size: calc(20.4 * var(--u));
+  line-height: calc(27 * var(--u));
+  font-weight: 600;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.sub {
+  top: calc(146 * var(--u));
+  font: 500 calc(8.2 * var(--u)) / calc(12 * var(--u)) Manrope, sans-serif;
+  text-align: center;
+  color: var(--text);
+}
+
+/* ---------- переключатель день / ночь ---------- */
+.theme {
+  position: absolute;
+  z-index: 3;
+  top: calc(13 * var(--u));
+  right: calc(13 * var(--u));
+  width: calc(37 * var(--u));
+  height: calc(20 * var(--u));
+  padding: 0;
+  border: 0;
+  border-radius: calc(10 * var(--u));
+  background: linear-gradient(90deg, var(--track-a), var(--track-b));
+  overflow: hidden;
+}
+.theme svg { display: block; width: 100%; height: 100%; }
+.theme .knob, .theme .bite, .theme .day, .theme .night { transition: transform .5s cubic-bezier(.4, 1.400, .5, 1), opacity .4s; }
+.theme .night, .theme .bite { opacity: 0; }
+[data-theme=night] .theme .night, [data-theme=night] .theme .bite { opacity: 1; }
+[data-theme=night] .theme .day { opacity: 0; transform: translateY(8px); }
+[data-theme=night] .theme .knob { transform: translateX(17px); }
+.theme:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- переключатель времён года: слева от дня и ночи, того же роста ---------- */
+.season {
+  position: absolute;
+  z-index: 3;
+  top: calc(13 * var(--u));
+  right: calc(56 * var(--u));
+  display: flex;
+  height: calc(20 * var(--u));
+  padding: 0 calc(1 * var(--u));
+  border-radius: calc(10 * var(--u));
+  background: linear-gradient(90deg, var(--track-a), var(--track-b));
+}
+.season label { position: relative; display: grid; place-items: center; width: calc(20 * var(--u)); height: 100%; }
+.season input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: inherit; }
+/* кружок под выбранным: переезжает, как солнце и луна рядом */
+.season::before { content: ''; position: absolute; left: calc(2.500 * var(--u)); top: calc(1.500 * var(--u)); width: calc(17 * var(--u)); height: calc(17 * var(--u)); border-radius: 50%; background: #ffffff52; box-shadow: inset 0 0 0 calc(.8 * var(--u)) #ffffffd9, 0 calc(1 * var(--u)) calc(3 * var(--u)) #0a1a3a33; transition: transform .45s cubic-bezier(.4, 1.400, .5, 1); }
+.season:has([value=spring]:checked)::before { transform: translateX(calc(20 * var(--u))); }
+.season:has([value=summer]:checked)::before { transform: translateX(calc(40 * var(--u))); }
+.season:has([value=autumn]:checked)::before { transform: translateX(calc(60 * var(--u))); }
+.season img { position: relative; width: calc(13.500 * var(--u)); height: calc(13.500 * var(--u)); opacity: .82; scale: .88; transition: scale .3s cubic-bezier(.3, 1.700, .5, 1), opacity .2s; pointer-events: none; }
+.season label:hover img, .season :checked + img { opacity: 1; scale: 1; }
+.season:has(:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* смена времени года: всё окно плавно растворяется в новом, цвета при этом не перетекают поодиночке */
+.switching, .switching * { transition: none !important; }
+::view-transition-group(root) { animation-duration: .7s; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .7s; }
+
+/* ---------- поля: плашка со значком, подпись всегда сверху ---------- */
+.field {
+  height: calc(38 * var(--u));
+  background: var(--field);
+  border: max(1px, calc(.6 * var(--u))) solid var(--field-line);
+  border-radius: calc(10 * var(--u));
+  box-shadow: inset 0 calc(1 * var(--u)) calc(2.500 * var(--u)) #1b3a6a1f, 0 0 0 0 transparent;
+  transition: border-color .2s, background-color .2s, box-shadow .25s;
+}
+#emailField { top: calc(174 * var(--u)); z-index: 2; }
+#passwordField { top: calc(222 * var(--u)); }
+
+.field input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: calc(14 * var(--u)) calc(12 * var(--u)) calc(3 * var(--u)) calc(33 * var(--u));
+  border: 0;
+  border-radius: inherit;
+  outline: 0;
+  background: none;
+  color: var(--ink);
+  caret-color: var(--frost);
+  font: 400 calc(11.200 * var(--u)) / calc(18 * var(--u)) Poppins, Montserrat, sans-serif;
+}
+#password { padding-right: calc(33 * var(--u)); }
+#password[type=password] { letter-spacing: calc(.6 * var(--u)); }
+.field input:-webkit-autofill { -webkit-text-fill-color: var(--ink); transition: background-color 99999s; }
+
+.field label {
+  position: absolute;
+  left: calc(33 * var(--u));
+  top: calc(5.500 * var(--u));
+  font: 500 calc(7.200 * var(--u)) / calc(10 * var(--u)) Poppins, Montserrat, sans-serif;
+  color: var(--link);
+  transition: color .2s;
+  pointer-events: none;
+}
+.field .sign {
+  position: absolute;
+  left: calc(10.500 * var(--u));
+  top: calc(50% - 7.500 * var(--u));
+  width: calc(15 * var(--u));
+  height: calc(15 * var(--u));
+  fill: none;
+  stroke: var(--link);
+  stroke-width: 1.300;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke .2s;
+  pointer-events: none;
+}
+
+.field:hover { border-color: color-mix(in srgb, var(--field-line), var(--frost) 45%); }
+.field:focus-within {
+  background: var(--field-on);
+  border-color: var(--frost);
+  box-shadow: inset 0 0 calc(5 * var(--u)) color-mix(in srgb, var(--frost) 16%, transparent), 0 0 0 calc(2 * var(--u)) color-mix(in srgb, var(--frost) 20%, transparent), 0 0 calc(13 * var(--u)) color-mix(in srgb, var(--frost) 26%, transparent);
+}
+.field:focus-within label { color: var(--frost); }
+.field:focus-within .sign { stroke: var(--frost); }
+
+.field.error {
+  border-color: var(--error-line);
+  box-shadow: 0 0 0 calc(2 * var(--u)) color-mix(in srgb, var(--error-line) 22%, transparent), 0 0 calc(13 * var(--u)) color-mix(in srgb, var(--error-line) 24%, transparent);
+}
+.field.error label { color: var(--error); }
+.field.error .sign { stroke: var(--error); }
+
+.suggest {
+  position: absolute;
+  right: calc(31 * var(--u));   /* справа, чтобы не закрывать подпись «Пароль» и глазик */
+  top: calc(41 * var(--u));
+  max-width: calc(158 * var(--u));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 calc(10 * var(--u));
+  height: calc(21 * var(--u));
+  border: max(1px, calc(.6 * var(--u))) solid var(--field-line);
+  border-radius: calc(8 * var(--u));
+  box-shadow: 0 calc(3 * var(--u)) calc(10 * var(--u)) #0a1a3a38;
+  background: var(--chip);
+  color: var(--ink);
+  font: 400 calc(7.800 * var(--u)) / 1 Poppins, Montserrat, sans-serif;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(calc(-5 * var(--u)));
+  transition: opacity .16s, transform .22s cubic-bezier(.3, 1.300, .5, 1), visibility .16s;
+}
+.suggest.open { opacity: 1; visibility: visible; pointer-events: auto; transform: none; }
+.suggest:hover { background: var(--chip-on); }
+
+/* выбранная подсказка «влетает» в поле серой и темнеет */
+.field.pour input { animation: pour .3s cubic-bezier(.2, .8, .3, 1); }
+@keyframes pour { from { color: var(--muted); transform: translateY(calc(9 * var(--u))); } }
+
+.reveal {
+  position: absolute;
+  right: calc(5 * var(--u));
+  top: calc(50% - 12 * var(--u));
+  width: calc(24 * var(--u));
+  height: calc(24 * var(--u));
+  padding: calc(5 * var(--u));
+  border: 0;
+  background: none;
+  border-radius: 50%;
+}
+.reveal svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.reveal path { fill: none; stroke: var(--ink); stroke-width: 1.200; stroke-linecap: round; stroke-linejoin: round; }
+#iris { fill: var(--ink); }
+#iris .glint { fill: var(--field); }
+
+/* ---------- текст ошибки под полями: строка и кнопка съезжают вниз и дают ему место ---------- */
+.message {
+  top: calc(264 * var(--u));
+  padding-left: calc(2 * var(--u));
+  font: 600 calc(7.600 * var(--u)) / calc(11 * var(--u)) Manrope, sans-serif;
+  color: var(--error);
+  opacity: 0;
+  transform: translateY(calc(-4 * var(--u)));
+  transition: opacity .2s, transform .25s cubic-bezier(.3, 1.300, .5, 1);
+  pointer-events: none;
+}
+.failed .message { opacity: 1; transform: none; }
+.row, .primary { translate: 0 0; }
+.failed :is(.row, .primary) { translate: 0 calc(11 * var(--u)); }
+
+/* ---------- строка под полями ---------- */
+.row {
+  top: calc(270 * var(--u));
+  height: calc(14 * var(--u));
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  transition: translate .25s cubic-bezier(.3, 1.300, .5, 1);
+  font: 500 calc(7.400 * var(--u)) / 1 Manrope, sans-serif;
+}
+.remember { display: flex; align-items: center; gap: calc(4.500 * var(--u)); color: var(--text); }
+.remember input { position: absolute; opacity: 0; width: calc(10.500 * var(--u)); height: calc(10.500 * var(--u)); }
+.box { width: calc(10.500 * var(--u)); height: calc(10.500 * var(--u)); background: var(--field); border: max(1px, calc(.65 * var(--u))) solid var(--line); border-radius: calc(3 * var(--u)); transition: background-color .18s, border-color .18s; }
+.remember input:checked + .box { background: var(--berry); border-color: var(--berry); }
+.box svg { display: block; width: 100%; height: 100%; fill: none; stroke: #fff; stroke-width: 1.150; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 7; stroke-dashoffset: 7; transition: stroke-dashoffset .18s; }
+.remember input:checked + .box svg { stroke-dashoffset: 0; }
+.row a { color: var(--link); text-decoration: none; transition: color .15s; }
+.row a:hover { color: var(--ink); }
+
+/* ---------- кнопки ---------- */
+.btn {
+  height: calc(30.500 * var(--u));
+  border: 0;
+  border-radius: calc(16 * var(--u));
+  font: 500 calc(9.400 * var(--u)) / 1 Poppins, Montserrat, sans-serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(6 * var(--u));
+  transition: transform .28s cubic-bezier(.3, 1.900, .5, 1), translate .25s cubic-bezier(.3, 1.300, .5, 1), background-color .15s;
+}
+.btn:active { transform: scale(.965); transition-duration: .07s; }
+.primary { top: calc(306 * var(--u)); background: var(--berry); color: #fff; }
+.primary:hover { background: var(--berry-on); }
+.snowcap { position: absolute; left: 0; top: calc(-4.500 * var(--u)); width: 100%; height: calc(19 * var(--u)); overflow: visible; fill: var(--snow); stroke: var(--snow-edge); stroke-width: .7; pointer-events: none; }
+/* весной вместо снега — травка с ромашками, летом песок с ракушками, осенью листья с грибами: картинка 220 × 40, край кнопки на 24-й строке */
+:is([data-season=spring], [data-season=summer], [data-season=autumn]) .snowcap, [data-season=winter] .turf { display: none; }
+.primary .turf { position: absolute; left: calc(-12 * var(--u)); top: calc(-24 * var(--u)); width: calc(220 * var(--u)); height: calc(40 * var(--u)); translate: none; pointer-events: none; }
+.turf img { position: absolute; inset: 0; width: 100%; height: 100%; }
+.primary > span:first-child { translate: 0 calc(2 * var(--u)); transition: opacity .15s; }
+.primary.busy > span:first-child { opacity: .55; }
+
+.signup {
+  top: calc(454 * var(--u));
+  font: 500 calc(7 * var(--u)) / calc(12 * var(--u)) Manrope, sans-serif;
+  text-align: center;
+  color: var(--text);
+}
+.signup a { color: var(--ink); font-weight: 700; text-decoration: none; margin-left: calc(1.500 * var(--u)); }
+.signup a:hover { text-decoration: underline; }
+
+:is(.btn, .reveal, .suggest, a):focus-visible, .remember input:focus-visible + .box {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- телефон: персонажи сверху, форма снизу ---------- */
+@media (max-width: 760px) and (orientation: portrait) {
+  :root { --u: calc(min(100vw, 480px) / 236); }
+  body { place-items: start center; }
+  body, body * { cursor: auto; }
+  .window { display: flex; flex-direction: column; width: 100%; height: auto; min-height: 100dvh; border-radius: 0; background: var(--snow-b); }
+  .stage { position: relative; inset: auto; flex: none; width: 100%; height: calc(136 * var(--u)); }
+  .art { inset: auto; width: calc(170.500 * var(--u)); height: calc(210.400 * var(--u)); left: calc(35 * var(--u)); top: calc(-33 * var(--u)); }
+  .panel { position: relative; left: 0; top: 0; flex: 1; width: 100%; height: auto; min-height: calc(358 * var(--u)); border-radius: calc(12 * var(--u)) calc(12 * var(--u)) 0 0; }
+  .form { left: calc(50% - 98 * var(--u)); top: calc(-76 * var(--u)); }
+  #snowPanel { --top: calc(-76 * var(--u)); }
+  .signup { top: calc(396 * var(--u)); }
+  .theme { top: calc(9 * var(--u)); right: calc(12 * var(--u)); }
+  .season { top: calc(9 * var(--u)); right: calc(55 * var(--u)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root, .form *, .theme *, .season *, .season::before, .sun, .moon, .stars, .clouds { transition: none; }
+  .form *, .stars circle, .rays, .cloud { animation: none; }
+}
