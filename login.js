@@ -61,6 +61,8 @@ function setError(on, text = '') {
 }
 /* почта не похожа на адрес: рамка на поле почты и текст там же, где ошибка пароля */
 function setEmailError(on) {
+  mood.mail = on;
+  if (on) mood.mailAt = performance.now();   // нажали «Войти» ещё раз — снова мотают головой
   if (on === emailField.classList.contains('error')) return;
   emailField.classList.toggle('error', on);
   email.setAttribute('aria-invalid', on);

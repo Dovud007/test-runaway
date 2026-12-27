@@ -54,6 +54,7 @@ const mood = {
   peek: false,         // мышь на подсказке почты: жёлтый тянется и задирает клюв
   gossipUntil: 0,      // фиолетовый и чёрный переглядываются
   error: false, errorAt: 0,
+  mail: false, mailAt: 0,   // почта не похожа на адрес: смотрят на поле и мотают головой
   revealed: false,     // пароль показан: все отворачиваются и насвистывают
   success: false,
   caret: null,         // {x, y} точки ввода в координатах сцены
@@ -72,6 +73,7 @@ function currentPose(now) {
   if (mood.success) return 'success';
   if (mood.revealed) return 'reveal';
   if (mood.error) return 'error';
+  if (mood.mail) return 'mail';
   if (now < mood.gossipUntil) return 'gossip';
   return mood.watch ? 'watch' : 'idle';
 }
@@ -81,30 +83,33 @@ function aim(now) {
   const pose = currentPose(now);
   if (pose !== lastPose) { blinkSoon(purple, now); blinkSoon(black, now + 40); if (pose !== 'reveal') blinkSoon(yellow, now + 90); lastPose = pose; }
 
-  const target = pose === 'watch' && mood.caret ? mood.caret : pointer;
+  const target = (pose === 'watch' || pose === 'mail') && mood.caret ? mood.caret : pointer;
   const gp = gazeFrom(193, 300, target, { x: 0.95, y: 0 }), gb = gazeFrom(250, 358, target, { x: 0.2, y: 0 });
   const go = gazeFrom(159, 460, target, { x: 0.5, y: 0.1 }), gy = gazeFrom(304, 420, target, { x: 1, y: 0 });
   const looking = pointer.seen || mood.caret ? 1 : 0;
   const lean = pose === 'watch' || pose === 'gossip';
-  const sad = mood.error;
+  const sad = mood.error, puzzled = pose === 'mail';
+  const since = now - mood.mailAt, no = puzzled && !calm ? 1.5 * Math.sin(since / 56) * clamp((1150 - since) / 500, 0, 1) : 0;   // «нет-нет»: чуть больше секунды, затихая
 
   /* фиолетовый */
-  set(purple.body, { h: REST.purpleH, shear: pose === 'watch' ? 1 : 0, bend: pose === 'gossip' ? 1 : 0, kink: pose === 'error' ? 1 : 0 });
+  set(purple.body, { h: REST.purpleH, shear: pose === 'watch' ? 1 : puzzled ? 0.35 : 0, bend: pose === 'gossip' ? 1 : 0, kink: pose === 'error' ? 1 : 0 });
   if (pose === 'watch') set(purple.face, { x: 254.6, y: 290, r: 0, my: 7, mw: 2.5, mc: 0, mt: 21 });
   else if (pose === 'gossip') set(purple.face, { x: 250, y: 310.8, r: 42.4, my: 3.6, mw: 2.6, mc: 0, mt: 8.5 });
   else if (pose === 'error') set(purple.face, { x: 203 + 4 * gp.x, y: 303 + 3 * gp.y, r: 10, my: 13, mw: 8.5, mc: -8, mt: 4.7 });
   else if (pose === 'reveal') set(purple.face, { x: 166.7, y: 300.7, r: 0, my: 12 });
+  else if (puzzled) set(purple.face, { x: 212 + 26 * no, y: 294, r: 9, my: 14, mw: 7, mc: -5, mt: 4.7 });
   else set(purple.face, { x: 193.5 + (gp.x > 0 ? 15 : 22) * gp.x, y: 291 + 5 * gp.y, r: 7 * Math.min(gp.x, 0), my: 13.5 });
   if (pose === 'idle' || pose === 'reveal' || pose === 'success') {
     set(purple.face, sad ? { mw: 8.5, mc: -8, mt: 4.7 } : pose === 'success' ? { mw: 9.5, mc: 10, mt: 4.7 } : { mw: 6.5, mc: 2, mt: 4.6 });
   }
 
   /* чёрный */
-  set(black.body, { h: pose === 'error' ? 125 : REST.blackH, shear: pose === 'watch' ? 1 : 0, bend: pose === 'gossip' ? 1 : 0 });
+  set(black.body, { h: pose === 'error' ? 125 : REST.blackH, shear: pose === 'watch' ? 1 : puzzled ? 0.35 : 0, bend: pose === 'gossip' ? 1 : 0 });
   if (pose === 'watch') set(black.face, { x: 292, y: 357.5, r: 0 });
   else if (pose === 'gossip') set(black.face, { x: 276.6, y: 359.7, r: -22.5 });
   else if (pose === 'error') set(black.face, { x: 250.7, y: 407, r: 0 });
   else if (pose === 'reveal') set(black.face, { x: 234.5, y: 403.8, r: 0 });
+  else if (puzzled) set(black.face, { x: 266 + 15 * no, y: 360, r: -6 });
   else set(black.face, { x: 250.5 + 15 * gb.x, y: 357.5 + 7 * gb.y, r: -9 * Math.min(gb.x, 0) });
 
   /* зрачки */
@@ -116,10 +121,11 @@ function aim(now) {
 
   /* оранжевый */
   const slump = pose === 'error' && now - mood.errorAt < 650;  // сначала роняет голову, потом следит за мышью
-  set(orange.body, { lean: lean ? 1 : pose === 'reveal' ? -1 : slump ? 0 : 0.5 * go.x });
+  set(orange.body, { lean: lean ? 1 : pose === 'reveal' ? -1 : slump ? 0 : puzzled ? 0.35 + 0.3 * no : 0.5 * go.x });
   if (pose === 'watch') set(orange.face, { x: 209.2, y: 448.6, r: -10.7, my: 6 });
   else if (pose === 'gossip') set(orange.face, { x: 210, y: 443, r: 4, my: 7 });
   else if (pose === 'reveal') set(orange.face, { x: 111.3, y: 456.8, r: 7, my: 6 });
+  else if (puzzled) set(orange.face, { x: 184 + 24 * no, y: 462, r: -8, my: 10 });
   else if (slump) set(orange.face, { x: 193.5, y: 482.2, r: 6.5, my: 10 });
   else set(orange.face, { x: 158.7 + 34 * go.x, y: 466 + 28 * Math.min(go.y, 0.3), r: -12 * go.x, my: pose === 'error' ? 11 : 10 });
   if (pose === 'reveal') {
@@ -129,6 +135,7 @@ function aim(now) {
     const happy = pose === 'success';
     set(orange.face, happy ? { ew: 6.4, et: -5.2, eb: -4.4, es: 2.2 } : { ew: 4.4, et: -5.9, eb: 5.9, es: 0 });
     if (sad) set(orange.face, { mw: 6.4, mtop: -5.6, mbot: -4.6, ms: 2.2 });
+    else if (puzzled) set(orange.face, { mw: 5.8, mtop: -3.6, mbot: -2.8, ms: 2.2 });
     else if (lean) set(orange.face, { mw: 4.4, mtop: -5.9, mbot: 5.9, ms: 0 });
     else set(orange.face, { mw: happy ? 11 : 9, mtop: 0, mbot: happy ? 15 : 12, ms: 0 });
   }
@@ -138,6 +145,7 @@ function aim(now) {
   set(yellow.body, { h: REST.yellowH + (stretch ? 10 : 0), lean: lean ? 20 : 0 });
   if (lean) set(yellow.face, { yaw: 70, ey: 406 - (stretch ? 9 : 0), x1: 19, x2: 45, my: 418 - (stretch ? 7 : 0), r: stretch ? -24 : 0, wave: 0 });
   else if (pose === 'error') set(yellow.face, { yaw: 46, ey: 424.8, x1: 8.8, x2: 38.3, my: 434.5, r: -5, wave: 1 });
+  else if (puzzled) { const k = clamp(0.75 + 1.3 * no, -1, 1), s = 28 * k; set(yellow.face, { yaw: (k > 0 ? 30 : 45) * k, ey: 416, x1: s - 23.5, x2: s + 23.5, my: 430, r: -4, wave: 0.6 }); }
   else if (pose === 'reveal') set(yellow.face, { yaw: -45, ey: 416.7, x1: -50, x2: -3.5, my: 430, r: 0, wave: 0 });
   else {
     const s = 28 * gy.x, up = 16 * Math.min(gy.y, 0.2);
